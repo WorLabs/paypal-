@@ -18,6 +18,10 @@
   <link rel="icon" href="icon.JPG">
 
   <style>
+    :root {
+      --dock-mask-bottom: 13.5%; /* Adjust 12%-15% if any baked-in bar text peeks */
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -27,41 +31,136 @@
     html, body {
       width: 100%;
       height: 100%;
+      min-height: 100dvh;
       min-height: -webkit-fill-available;
       overflow: hidden;
       background-color: #003087;
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
-      touch-action: none;
-      transition: background-color 0.5s ease;
+      transition: background-color 0.45s ease;
     }
 
     body.loaded {
       background-color: #000000;
     }
 
-    .screen {
+    /* Scrollable feed container */
+    #feed {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      min-height: -webkit-fill-available;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      background: #000000;
+      z-index: 1;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    #feed::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Each slide clips out the baked-in bottom bar so it never repeats */
+    .slide {
+      display: block;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+      -webkit-user-drag: none;
+      clip-path: inset(0 0 var(--dock-mask-bottom) 0);
+      -webkit-clip-path: inset(0 0 var(--dock-mask-bottom) 0);
+      margin-bottom: calc(-1 * (var(--dock-mask-bottom) * 2.2));
+    }
+
+    /* Keep the final slide's bottom edge clean above the fixed dock */
+    .slide:last-child {
+      margin-bottom: 12px;
+    }
+
+    /* Single fixed Liquid Glass bottom dock (non-interactive) */
+    #glass-dock {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      height: 68px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .glass-pill {
+      flex: 1;
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(36, 36, 38, 0.72);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      padding: 0 8px;
+    }
+
+    .glass-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: rgba(255, 255, 255, 0.78);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .glass-item.active {
+      color: #ffffff;
+    }
+
+    .glass-item svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    .glass-qr {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      background: rgba(36, 36, 38, 0.72);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    /* 4-second loading overlay */
+    #loading-screen {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100dvh;
       min-height: -webkit-fill-available;
       object-fit: cover;
-      pointer-events: none;
-      -webkit-user-drag: none;
-    }
-
-    #home-screen {
-      z-index: 1;
-      object-position: top center;
-      background-color: #000000;
-    }
-
-    #loading-screen {
-      z-index: 2;
       object-position: center;
       background-color: #003087;
+      z-index: 10;
+      pointer-events: none;
+      -webkit-user-drag: none;
       opacity: 1;
       transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
                   transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
@@ -70,14 +169,42 @@
 
     #loading-screen.hidden {
       opacity: 0;
-      transform: scale(1.04);
+      transform: scale(1.03);
       visibility: hidden;
     }
   </style>
 </head>
 <body>
-  <img id="home-screen" class="screen" src="home.JPEG" alt="Home">
-  <img id="loading-screen" class="screen" src="loading.jpg" alt="Loading">
+  <main id="feed" aria-label="PayPal Feed">
+    <img class="slide" src="home.JPEG" alt="Home">
+    <img class="slide" src="screen1.JPEG" alt="Offers and Gadgets">
+    <img class="slide" src="screen2.JPEG" alt="Pay Later and Instacart">
+    <img class="slide" src="screen3.JPEG" alt="ChatGPT Plus and Travel">
+  </main>
+
+  <div id="glass-dock" aria-hidden="true">
+    <div class="glass-pill">
+      <div class="glass-item active">
+        <svg viewBox="0 0 24 24"><path d="M12 3.2 3 10.4V21h6.5v-6h5v6H21V10.4L12 3.2z"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="glass-item">
+        <svg viewBox="0 0 24 24"><path d="M7 4v13.2l-2.6-2.6-1.4 1.4L8 21l5-5-1.4-1.4L9 17.2V4H7zm10 16V6.8l2.6 2.6 1.4-1.4L16 3l-5 5 1.4 1.4L15 6.8V20h2z"/></svg>
+        <span>Send</span>
+      </div>
+      <div class="glass-item">
+        <svg viewBox="0 0 24 24"><path d="M12 12a4.2 4.2 0 1 0 0-8.4A4.2 4.2 0 0 0 12 12zm0 2.1c-4.4 0-8 2.2-8 4.9V21h16v-2c0-2.7-3.6-4.9-8-4.9z"/></svg>
+        <span>Me</span>
+      </div>
+    </div>
+    <div class="glass-qr">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10 0h2v2h-2v-2zm4 0h2v4h-2v-4zm-6 2h2v4h-2v-4zm4 2h4v2h-4v-2z"/>
+      </svg>
+    </div>
+  </div>
+
+  <img id="loading-screen" src="loading.jpg" alt="Loading">
 
   <script>
     window.addEventListener('DOMContentLoaded', () => {
