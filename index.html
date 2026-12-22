@@ -19,7 +19,7 @@
 
   <style>
     :root {
-      --bar-crop: 13.8%; /* Matches the baked-in bottom bar height */
+      --dock-clear: calc(92px + env(safe-area-inset-bottom));
     }
 
     * {
@@ -45,13 +45,13 @@
       background-color: #000000;
     }
 
-    /* Top mask: hides baked-in status bar behind Dynamic Island / clock */
+    /* Solid strip behind Dynamic Island / clock */
     #top-status-mask {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: calc(env(safe-area-inset-top) + 6px);
+      height: calc(env(safe-area-inset-top) + 4px);
       background: #000000;
       z-index: 5;
       pointer-events: none;
@@ -71,39 +71,49 @@
       background: #000000;
       z-index: 1;
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      padding-bottom: var(--dock-clear);
     }
 
     #feed::-webkit-scrollbar {
       display: none;
     }
 
-    /* Slide cropper: removes black gaps between stacked screenshots */
-    .slide-box {
-      position: relative;
-      width: 100%;
-      overflow: hidden;
-      background: #000000;
-    }
-
-    .slide-box img {
+    /* Seamless vertical stack without thick black cut lines */
+    .slide {
       display: block;
       width: 100%;
       height: auto;
       pointer-events: none;
       -webkit-user-drag: none;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        #000 4%,
+        #000 84%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        #000 4%,
+        #000 84%,
+        transparent 100%
+      );
     }
 
-    /* Crop the bottom bar off slides 1-3 so it never duplicates */
-    .slide-box.crop-bottom {
-      clip-path: inset(0 0 var(--bar-crop) 0);
-      -webkit-clip-path: inset(0 0 var(--bar-crop) 0);
-      margin-bottom: -54px; /* Pulls next slide flush against the cropped edge */
+    .slide.first {
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
     }
 
-    /* Slight top trim on secondary screens so their baked-in status bar blends cleanly */
-    .slide-box.crop-top img {
-      margin-top: -54px;
+    .slide + .slide {
+      margin-top: -135px;
+    }
+
+    .slide.debit-card {
+      margin-top: -48px;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 100%);
     }
 
     /* Single fixed Liquid Glass dock */
@@ -202,18 +212,11 @@
   <div id="top-status-mask" aria-hidden="true"></div>
 
   <main id="feed" aria-label="PayPal Feed">
-    <div class="slide-box crop-bottom">
-      <img src="home.JPEG" alt="Home">
-    </div>
-    <div class="slide-box crop-top crop-bottom">
-      <img src="screen1.JPEG" alt="Offers and Gadgets">
-    </div>
-    <div class="slide-box crop-top crop-bottom">
-      <img src="screen2.JPEG" alt="Pay Later and Instacart">
-    </div>
-    <div class="slide-box crop-top">
-      <img src="screen3.JPEG" alt="ChatGPT Plus and Travel">
-    </div>
+    <img class="slide first" src="home.JPEG" alt="Home">
+    <img class="slide" src="screen1.JPEG" alt="Offers and Gadgets">
+    <img class="slide" src="screen2.JPEG" alt="Pay Later and Instacart">
+    <img class="slide" src="screen3.JPEG" alt="ChatGPT Plus and Travel">
+    <img class="slide debit-card" src="card.JPEG" alt="PayPal Debit Card">
   </main>
 
   <div id="glass-dock" aria-hidden="true">
