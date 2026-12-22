@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  
+
   <!-- iOS Home Screen App Settings -->
   <title>PayPal</title>
   <meta name="apple-mobile-web-app-title" content="PayPal">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#003087">
+  <meta name="theme-color" content="#003087" id="theme-color-meta">
 
   <!-- App Icons -->
   <link rel="apple-touch-icon" href="icon.JPG">
@@ -27,92 +27,67 @@
     html, body {
       width: 100%;
       height: 100%;
+      min-height: -webkit-fill-available;
       overflow: hidden;
-      background-color: #000000;
+      background-color: #003087;
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
       touch-action: none;
+      transition: background-color 0.5s ease;
     }
 
-    /* Home Screen Wrapper: pushes image below the iPhone status bar */
-    #home-wrapper {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+    body.loaded {
       background-color: #000000;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-      z-index: 1;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      min-height: -webkit-fill-available;
+      object-fit: cover;
+      pointer-events: none;
+      -webkit-user-drag: none;
     }
 
     #home-screen {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+      z-index: 1;
       object-position: top center;
-      pointer-events: none;
-      -webkit-user-drag: none;
-    }
-
-    /* Loading Screen Wrapper: fills edge-to-edge including notch & bottom bar */
-    #loading-wrapper {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-color: #003087;
-      z-index: 2;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      opacity: 1;
-      transition: opacity 0.6s cubic-bezier(0.25, 0.8, 0.25, 1),
-                  transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
-      will-change: opacity, transform;
+      background-color: #000000;
     }
 
     #loading-screen {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+      z-index: 2;
       object-position: center;
-      pointer-events: none;
-      -webkit-user-drag: none;
+      background-color: #003087;
+      opacity: 1;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
     }
 
-    #loading-wrapper.hidden {
+    #loading-screen.hidden {
       opacity: 0;
-      transform: scale(1.03);
+      transform: scale(1.04);
       visibility: hidden;
     }
   </style>
 </head>
 <body>
-  <div id="home-wrapper">
-    <img id="home-screen" src="home.JPEG" alt="Home">
-  </div>
-
-  <div id="loading-wrapper">
-    <img id="loading-screen" src="loading.jpg" alt="Loading">
-  </div>
+  <img id="home-screen" class="screen" src="home.JPEG" alt="Home">
+  <img id="loading-screen" class="screen" src="loading.jpg" alt="Loading">
 
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      const loadingWrapper = document.getElementById('loading-wrapper');
+      const loadingScreen = document.getElementById('loading-screen');
+      const themeMeta = document.getElementById('theme-color-meta');
 
       setTimeout(() => {
-        loadingWrapper.classList.add('hidden');
+        document.body.classList.add('loaded');
+        themeMeta.setAttribute('content', '#000000');
+        loadingScreen.classList.add('hidden');
       }, 4000);
     });
   </script>
