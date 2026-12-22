@@ -18,10 +18,6 @@
   <link rel="icon" href="icon.JPG">
 
   <style>
-    :root {
-      --dock-clear: calc(92px + env(safe-area-inset-bottom));
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -45,85 +41,59 @@
       background-color: #000000;
     }
 
-    /* Solid strip behind Dynamic Island / clock */
-    #top-status-mask {
+    /* Full edge-to-edge scrollable feed with NO bottom black padding */
+    #feed {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: calc(env(safe-area-inset-top) + 4px);
-      background: #000000;
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    /* Scrollable feed */
-    #feed {
-      position: fixed;
-      inset: 0;
+      bottom: 0;
       width: 100vw;
-      height: 100dvh;
-      min-height: -webkit-fill-available;
+      height: 100%;
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
       background: #000000;
       z-index: 1;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: var(--dock-clear);
+      padding: 0;
     }
 
     #feed::-webkit-scrollbar {
       display: none;
     }
 
-    /* Seamless vertical stack without thick black cut lines */
+    /* Solid full-width images with no bottom black fade */
     .slide {
       display: block;
       width: 100%;
       height: auto;
       pointer-events: none;
       -webkit-user-drag: none;
-      -webkit-mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        #000 4%,
-        #000 84%,
-        transparent 100%
-      );
-      mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        #000 4%,
-        #000 84%,
-        transparent 100%
-      );
+      margin: 0;
+      padding: 0;
     }
 
-    .slide.first {
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
-    }
-
+    /* Tight overlap to hide the baked-in bottom bar of each screenshot */
     .slide + .slide {
-      margin-top: -135px;
+      margin-top: -115px;
+      position: relative;
+      z-index: 2;
     }
 
     .slide.debit-card {
-      margin-top: -48px;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 100%);
+      margin-top: -32px;
+      z-index: 3;
     }
 
-    /* Single fixed Liquid Glass dock */
+    /* Single fixed Liquid Glass dock floating OVER the content */
     #glass-dock {
       position: fixed;
       left: 14px;
       right: 14px;
       bottom: calc(10px + env(safe-area-inset-bottom));
       height: 68px;
-      z-index: 6;
+      z-index: 10;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -134,11 +104,11 @@
       flex: 1;
       height: 100%;
       border-radius: 999px;
-      background: rgba(36, 36, 38, 0.78);
+      background: rgba(36, 36, 38, 0.72);
       backdrop-filter: blur(22px) saturate(160%);
       -webkit-backdrop-filter: blur(22px) saturate(160%);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       align-items: center;
@@ -171,11 +141,11 @@
       width: 68px;
       height: 68px;
       border-radius: 999px;
-      background: rgba(36, 36, 38, 0.78);
+      background: rgba(36, 36, 38, 0.72);
       backdrop-filter: blur(22px) saturate(160%);
       -webkit-backdrop-filter: blur(22px) saturate(160%);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -209,10 +179,8 @@
   </style>
 </head>
 <body>
-  <div id="top-status-mask" aria-hidden="true"></div>
-
   <main id="feed" aria-label="PayPal Feed">
-    <img class="slide first" src="home.JPEG" alt="Home">
+    <img class="slide" src="home.JPEG" alt="Home">
     <img class="slide" src="screen1.JPEG" alt="Offers and Gadgets">
     <img class="slide" src="screen2.JPEG" alt="Pay Later and Instacart">
     <img class="slide" src="screen3.JPEG" alt="ChatGPT Plus and Travel">
