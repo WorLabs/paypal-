@@ -35,31 +35,63 @@
       touch-action: none;
     }
 
-    .screen {
+    /* Home Screen Wrapper: pushes image below the iPhone status bar */
+    #home-wrapper {
       position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100dvh;
-      object-fit: cover;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    #home-screen {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: top center;
       pointer-events: none;
       -webkit-user-drag: none;
     }
 
-    #home-screen {
-      z-index: 1;
-      background-color: #000000;
-    }
-
-    #loading-screen {
-      z-index: 2;
+    /* Loading Screen Wrapper: fills edge-to-edge including notch & bottom bar */
+    #loading-wrapper {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       background-color: #003087;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       opacity: 1;
       transition: opacity 0.6s cubic-bezier(0.25, 0.8, 0.25, 1),
                   transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
       will-change: opacity, transform;
     }
 
-    #loading-screen.hidden {
+    #loading-screen {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    #loading-wrapper.hidden {
       opacity: 0;
       transform: scale(1.03);
       visibility: hidden;
@@ -67,15 +99,20 @@
   </style>
 </head>
 <body>
-  <img id="home-screen" class="screen" src="home.JPEG" alt="Home">
-  <img id="loading-screen" class="screen" src="loading.jpg" alt="Loading">
+  <div id="home-wrapper">
+    <img id="home-screen" src="home.JPEG" alt="Home">
+  </div>
+
+  <div id="loading-wrapper">
+    <img id="loading-screen" src="loading.jpg" alt="Loading">
+  </div>
 
   <script>
     window.addEventListener('DOMContentLoaded', () => {
-      const loadingScreen = document.getElementById('loading-screen');
+      const loadingWrapper = document.getElementById('loading-wrapper');
 
       setTimeout(() => {
-        loadingScreen.classList.add('hidden');
+        loadingWrapper.classList.add('hidden');
       }, 4000);
     });
   </script>
