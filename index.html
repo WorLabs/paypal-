@@ -19,7 +19,7 @@
 
   <style>
     :root {
-      --dock-mask-bottom: 13.5%; /* Adjust 12%-15% if any baked-in bar text peeks */
+      --bar-crop: 13.8%; /* Matches the baked-in bottom bar height */
     }
 
     * {
@@ -45,7 +45,19 @@
       background-color: #000000;
     }
 
-    /* Scrollable feed container */
+    /* Top mask: hides baked-in status bar behind Dynamic Island / clock */
+    #top-status-mask {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(env(safe-area-inset-top) + 6px);
+      background: #000000;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Scrollable feed */
     #feed {
       position: fixed;
       inset: 0;
@@ -58,6 +70,7 @@
       overscroll-behavior-y: contain;
       background: #000000;
       z-index: 1;
+      padding-top: env(safe-area-inset-top);
       padding-bottom: calc(96px + env(safe-area-inset-bottom));
     }
 
@@ -65,31 +78,42 @@
       display: none;
     }
 
-    /* Each slide clips out the baked-in bottom bar so it never repeats */
-    .slide {
+    /* Slide cropper: removes black gaps between stacked screenshots */
+    .slide-box {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #000000;
+    }
+
+    .slide-box img {
       display: block;
       width: 100%;
       height: auto;
       pointer-events: none;
       -webkit-user-drag: none;
-      clip-path: inset(0 0 var(--dock-mask-bottom) 0);
-      -webkit-clip-path: inset(0 0 var(--dock-mask-bottom) 0);
-      margin-bottom: calc(-1 * (var(--dock-mask-bottom) * 2.2));
     }
 
-    /* Keep the final slide's bottom edge clean above the fixed dock */
-    .slide:last-child {
-      margin-bottom: 12px;
+    /* Crop the bottom bar off slides 1-3 so it never duplicates */
+    .slide-box.crop-bottom {
+      clip-path: inset(0 0 var(--bar-crop) 0);
+      -webkit-clip-path: inset(0 0 var(--bar-crop) 0);
+      margin-bottom: -54px; /* Pulls next slide flush against the cropped edge */
     }
 
-    /* Single fixed Liquid Glass bottom dock (non-interactive) */
+    /* Slight top trim on secondary screens so their baked-in status bar blends cleanly */
+    .slide-box.crop-top img {
+      margin-top: -54px;
+    }
+
+    /* Single fixed Liquid Glass dock */
     #glass-dock {
       position: fixed;
       left: 14px;
       right: 14px;
       bottom: calc(10px + env(safe-area-inset-bottom));
       height: 68px;
-      z-index: 3;
+      z-index: 6;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -100,11 +124,11 @@
       flex: 1;
       height: 100%;
       border-radius: 999px;
-      background: rgba(36, 36, 38, 0.72);
+      background: rgba(36, 36, 38, 0.78);
       backdrop-filter: blur(22px) saturate(160%);
       -webkit-backdrop-filter: blur(22px) saturate(160%);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       align-items: center;
@@ -137,18 +161,18 @@
       width: 68px;
       height: 68px;
       border-radius: 999px;
-      background: rgba(36, 36, 38, 0.72);
+      background: rgba(36, 36, 38, 0.78);
       backdrop-filter: blur(22px) saturate(160%);
       -webkit-backdrop-filter: blur(22px) saturate(160%);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #ffffff;
     }
 
-    /* 4-second loading overlay */
+    /* 4-second loading screen */
     #loading-screen {
       position: fixed;
       inset: 0;
@@ -158,7 +182,7 @@
       object-fit: cover;
       object-position: center;
       background-color: #003087;
-      z-index: 10;
+      z-index: 20;
       pointer-events: none;
       -webkit-user-drag: none;
       opacity: 1;
@@ -175,11 +199,21 @@
   </style>
 </head>
 <body>
+  <div id="top-status-mask" aria-hidden="true"></div>
+
   <main id="feed" aria-label="PayPal Feed">
-    <img class="slide" src="home.JPEG" alt="Home">
-    <img class="slide" src="screen1.JPEG" alt="Offers and Gadgets">
-    <img class="slide" src="screen2.JPEG" alt="Pay Later and Instacart">
-    <img class="slide" src="screen3.JPEG" alt="ChatGPT Plus and Travel">
+    <div class="slide-box crop-bottom">
+      <img src="home.JPEG" alt="Home">
+    </div>
+    <div class="slide-box crop-top crop-bottom">
+      <img src="screen1.JPEG" alt="Offers and Gadgets">
+    </div>
+    <div class="slide-box crop-top crop-bottom">
+      <img src="screen2.JPEG" alt="Pay Later and Instacart">
+    </div>
+    <div class="slide-box crop-top">
+      <img src="screen3.JPEG" alt="ChatGPT Plus and Travel">
+    </div>
   </main>
 
   <div id="glass-dock" aria-hidden="true">
